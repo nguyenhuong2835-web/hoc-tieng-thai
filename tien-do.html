@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sabai Thai · Sao lưu và chuyển tiến độ</title>
+<style>
+@font-face{font-family:Noto;src:url('NotoSans-Regular.ttf')}@font-face{font-family:Noto;src:url('NotoSans-Bold.ttf');font-weight:700}
+*{box-sizing:border-box}body{margin:0;background:#f6f4fb;color:#241d36;font:16px/1.7 Noto,system-ui,sans-serif}
+main{max-width:800px;margin:30px auto;padding:0 18px 40px}.panel{background:white;border:1px solid #e7e1ef;border-radius:18px;padding:24px;margin:18px 0}
+h1{font-size:1.8rem;line-height:1.2}h2{font-size:1.2rem}a{color:#6946c4}button{font:inherit;font-weight:700;background:#6846c6;color:white;border:0;border-radius:10px;padding:12px 18px;cursor:pointer}button:disabled{opacity:.5;cursor:not-allowed}
+textarea{display:block;width:100%;min-height:160px;border:1px solid #cfc6e4;border-radius:10px;padding:12px;font:14px/1.6 monospace;resize:vertical}
+label{display:block;margin:12px 0}input[type=checkbox]{width:18px;height:18px;vertical-align:middle}input[type=file]{max-width:100%;font:inherit}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;padding:12px;background:#f6f4fb;border-radius:10px}#status{font-weight:700;min-height:2em}.muted{color:#62596e;font-size:.9rem}
+</style>
+</head>
+<body><main>
+<a href="./index.html">Về Sabai Thai</a>
+<h1>Sao lưu và chuyển tiến độ</h1>
+<p>Tiện ích riêng, không thay đổi giao diện học. Dữ liệu chỉ đọc hoặc ghi trong trình duyệt này; không gửi lên máy chủ, GitHub hay dịch vụ ngoài.</p>
+<section class="panel">
+<h2>1. Tải bản sao tiến độ trên địa chỉ hiện tại</h2>
+<p id="summary">Đang kiểm tra dữ liệu…</p>
+<button id="download">Tải tệp sao lưu JSON</button>
+<p class="muted">Lưu tệp sao lưu riêng trên máy. Không tải dữ liệu tiến độ cá nhân lên repository công khai.</p>
+</section>
+<section class="panel">
+<h2>2. Chuyển từ website ChatGPT cũ hoặc khôi phục bản sao</h2>
+<p>Trên cùng trình duyệt từng dùng học, mở đúng trang Sabai Thai cũ. Nhấn F12, chọn Console và tự gõ lệnh dưới đây (chỉ đọc khóa tiến độ Sabai Thai và sao chép vào clipboard):</p>
+<pre>copy(localStorage.getItem('sabai') || '{}')</pre>
+<p>Trở lại trang tiện ích này trên địa chỉ GitHub Pages mới, dán nội dung vào ô dưới hoặc chọn tệp JSON đã sao lưu. Chỉ nhập dữ liệu do chính em sao lưu từ Sabai Thai.</p>
+<label for="file">Chọn tệp sao lưu (không bắt buộc)</label>
+<input type="file" id="file" accept=".json,application/json">
+<label for="data">Dữ liệu tiến độ JSON</label>
+<textarea id="data" spellcheck="false" placeholder="Dán JSON tại đây"></textarea>
+<label><input type="checkbox" id="replace"> Tôi hiểu rằng việc khôi phục sẽ thay thế tiến độ Sabai Thai tại địa chỉ này.</label>
+<button id="restore" disabled>Khôi phục tiến độ</button>
+<p id="status" role="status" aria-live="polite"></p>
+<p class="muted">Trước khi khôi phục, nên tải bản sao ở mục 1 nếu đã có tiến độ mới. Sau khi thành công, quay về trang học và tải lại trang. Không cần đăng nhập ChatGPT.</p>
+</section>
+</main>
+<script>
+'use strict';
+const get=id=>document.getElementById(id);
+const status=msg=>{get('status').textContent=msg};
+function readBackup(){
+ const raw=localStorage.getItem('sabai');
+ return raw ? JSON.parse(raw) : null;
+}
+function validate(raw){
+ let o=JSON.parse(raw);
+ if(!o||typeof o!=='object'||Array.isArray(o))throw new Error('Dữ liệu phải là một đối tượng JSON.');
+ // Reject unsafe property names anywhere in the data.
+ const visit=x=>{if(!x||typeof x!=='object')return;for(const k of Object.keys(x)){
+  if(['__proto__','prototype','constructor'].includes(k))throw new Error('Tệp chứa khóa không hợp lệ.');
+  visit(x[k]);
+ }};
+ visit(o);
+ const arrays=['saved','known','done','completed','commDone'];
+ const objects=['notes','drills','reviewWords','wordBookmarks','storyRuns','storyDone','activity','commCursor','dailySessions'];
+ if(!['saved','known','done','completed','drills','reviewWords','wordBookmarks'].some(k=>Object.hasOwn(o,k)))throw new Error('Không tìm thấy dữ liệu tiến độ Sabai Thai. Hãy kiểm tra đúng trang web cũ và đúng trình duyệt.');
+ for(const k of arrays)if(k in o&&!Array.isArray(o[k]))throw new Error('Dữ liệu '+k+' không hợp lệ.');
+ for(const k of objects)if(k in o&&(!o[k]||typeof o[k]!=='object'||Array.isArray(o[k])))throw new Error('Dữ liệu '+k+' không hợp lệ.');
+ return o;
+}
+function refresh(){
+ try {
+  const o=readBackup();get('download').disabled=!o;
+  get('summary').textContent=o?'Đã tìm thấy tiến độ tại địa chỉ này. Hoàn thành '+(o.completed?.length||0)+' ngày; '+Object.keys(o.wordBookmarks||{}).length+' mục từ/câu đã lưu.':'Chưa có tiến độ tại địa chỉ này.';
+ }catch(e){get('summary').textContent='Không đọc được bộ nhớ trình duyệt. Hãy kiểm tra quyền lưu dữ liệu.';get('download').disabled=true;}
+}
+get('download').addEventListener('click',()=>{
+ try{
+  const o=readBackup();if(!o)throw new Error('Chưa có tiến độ.');
+  const url=URL.createObjectURL(new Blob([JSON.stringify(o,null,2)],{type:'application/json'}));
+  const a=document.createElement('a');a.href=url;a.download='sabai-thai-tien-do-'+new Date().toISOString().slice(0,10)+'.json';
+  a.click();setTimeout(()=>URL.revokeObjectURL(url),500);
+ }catch(e){status('Không thể sao lưu: '+e.message);}
+});
+get('file').addEventListener('change',async e=>{
+ try{const f=e.target.files[0];if(!f)return;if(f.size>5*1024*1024)throw new Error('Tệp quá lớn.');get('data').value=await f.text();get('replace').checked=false;get('restore').disabled=true;status('Đã đọc tệp. Kiểm tra rồi xác nhận khôi phục.');}
+ catch(e){status('Không thể đọc tệp: '+e.message);}
+});
+get('data').addEventListener('input',()=>{get('replace').checked=false;get('restore').disabled=true});
+get('replace').addEventListener('change',()=>{get('restore').disabled=!get('replace').checked});
+get('restore').addEventListener('click',()=>{
+ if(!get('replace').checked)return;
+ try{
+  const next=validate(get('data').value);
+  const raw=JSON.stringify(next);
+  localStorage.setItem('sabai',raw);
+  if(localStorage.getItem('sabai')!==raw)throw new Error('Không xác minh được dữ liệu đã lưu.');
+  status('Khôi phục thành công! Hãy mở lại trang học.');get('replace').checked=false;get('restore').disabled=true;refresh();
+ }catch(e){status('Chưa khôi phục: '+e.message);}
+});
+refresh();
+</script>
+</body>
+</html>
