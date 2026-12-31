@@ -55,6 +55,31 @@ let vowel=g.includes('–'),sample=t||a
 items.push({glyph:i===18?g[0]:vowel?sample:g,caption:r,sub:vowel?g:'',tip,audio:i===18?'ไอ':a,trace:t||(vowel?sample:g),label:'Nghe',tag:vowel?'Nguyên âm':i===10?'Thanh điệu':i===14?'Ký hiệu':'Chữ đặc biệt'})
 }
 return items}
+// Derive alphabet coverage from the actual taught cards, not from every character in example words.
+function alphabetKeysForDay(day){
+ const keys=material(day).map(card=>card.tag==='Nguyên âm'?card.sub:card.glyph);
+ // Day 8 explicitly teaches these full vowel patterns and their altered/hidden forms.
+ if(day===7)keys.push('–ะ','เ–ะ','–ัว','โ–ะ');
+ const valid=new Set(letters.concat(vowels).map(a=>a.c));
+ return keys.filter(key=>valid.has(key));
+}
+function recordAlphabetLesson(day){
+ const studied=db.alphabetStudiedDays??=[];
+ if(!studied.includes(day))studied.push(day);
+}
+function alphabetLearned(){
+ const studied=new Set([...db.completed,...(db.alphabetStudiedDays||[])]);
+ for(const [day,session] of Object.entries(db.dailySessions||{})){
+  if(session?.schema===2&&session.step>=2)studied.add(Number(day));
+ }
+ const learned=new Set(db.known);
+ for(const day of studied){
+  if(Number.isInteger(day)&&day>=0&&day<mainFocus.length){
+   for(const key of alphabetKeysForDay(day))learned.add(key);
+  }
+ }
+ return learned;
+}
 let studyCards=[],writingCard=null
 function studyStart(i){
 studyCards=material(i)

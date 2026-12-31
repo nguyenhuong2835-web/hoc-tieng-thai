@@ -11,3 +11,25 @@
 .topic-results button[hidden],.dialog-results button[hidden]{display:none!important}
 .dialog-results button{width:100%}
 @media(max-width:820px){.topic-results,.dialog-results{max-height:42vh}}
+/* Active recall: clear six-step path, Thai options and self-assessed handwriting. */
+.daily-mini-steps,.daily-progress-steps{grid-template-columns:repeat(6,minmax(0,1fr))}
+.mastery-kind{font-size:.85rem;color:#6947ba;font-weight:700;text-align:center;margin-top:9px}
+.mastery-thai-choices button{font-family:t,n,sans-serif;font-size:1.45rem;min-height:58px}
+.mastery-modern,.mastery-modern-inline{font-family:modernThai,t,n,sans-serif!important}
+@font-face{font-family:modernThai;src:url(NotoSansThai-Regular.ttf)}
+.mastery-write-note{text-align:center;line-height:1.6;margin:6px 0 10px}
+.mastery-write-audio{display:flex;justify-content:center}
+.mastery-write-audio .listen{margin:5px 0 10px}
+.mastery-pad{position:relative;background:#fff;border:1px solid #d8ccec;border-radius:14px;overflow:hidden;margin:10px 0}
+.mastery-pad canvas{width:100%;height:auto;display:block;margin:0;border:0;border-radius:0;background:#fff;touch-action:none;aspect-ratio:760/340}
+.mastery-comparison{display:flex;align-items:center;justify-content:center;gap:12px;padding:13px;border-top:1px solid #e8ddf7;background:#f6f0ff}
+.mastery-comparison strong{font:clamp(2rem,6vw,3.5rem)/1.5 t;color:#5b3bb0;overflow-wrap:anywhere;max-width:85%}
+.mastery-write-tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:11px 0}
+.mastery-write-tools label{font-size:.9rem;font-weight:600}
+.mastery-write-tools input{flex:1;min-width:150px;font:1.25rem t,n;border:1px solid #d8ccec;border-radius:10px;padding:9px 12px}
+.mastery-write-actions{display:flex;flex-wrap:wrap;gap:8px}.mastery-write-actions>*{flex:1}
+.mastery-write-clue{text-align:center;font-size:3rem;background:#f5f0ff;border-radius:12px;padding:7px}
+.mastery-skip{margin-top:8px}
+@media(max-width:600px){.daily-mini-steps,.daily-progress-steps{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:9px}.mastery-thai-choices{grid-template-columns:repeat(2,minmax(0,1fr))}.mastery-thai-choices button{font-size:1.25rem}.mastery-write-tools input{flex-basis:100%}.mastery-write-actions>*{flex-basis:30%}}
+
+@media(min-width:601px){.daily-mini-steps.first-day,.daily-progress-steps.first-day{grid-template-columns:repeat(5,minmax(0,1fr))}}

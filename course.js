@@ -33,7 +33,7 @@ ${[6,8,9,10,11,12,13,20].includes(i)?toneTable:''}
 ${d.words.map(([w,r,m,b],j)=>`<div class="word"><div class="row"><strong lang="th">${w}</strong><b>${r}</b>${audioBtn(w)}${savedWordButton(w,m)}</div>${i===19?'<div class="sans">'+w+'</div>':''}<div>${b} · <b>${m}</b></div></div>`).join('')}
 <button class="on full" onclick="go(4);focusLesson()">${icon(6)} Luyện ghép vần</button>
 ${i>=11&&i<=16?'<button class="on full special-jump" onclick="openSpecial()">Luyện thêm từ có cách đọc đặc biệt</button>':''}
-<h3 class="step">3 · Tự kiểm tra</h3><div id="test"></div>
+<h3 class="step">3 · Tự kiểm tra theo đúng chủ đề</h3><div id="test"></div>
 ${dailyLessonFooter(i)}<h3>Ghi chú ngày ${i+1}</h3><textarea rows="3" aria-label="Ghi chú" placeholder="Viết lại những chữ dễ nhầm…"></textarea>
 <div class="row"><button class="${ok?'good':'on'}" onclick="toggle('completed',dayNo);if(db.completed.includes(dayNo))activity();this.textContent=db.completed.includes(dayNo)?'✓ Đã hoàn thành':'Đánh dấu hoàn thành';this.className=db.completed.includes(dayNo)?'good':'on';listDays()">${ok?'✓ Đã hoàn thành':'Đánh dấu hoàn thành'}</button>${i<20?`<button class="primary" onclick="openDay(${i+1})">Sang ngày ${i+2}</button>`:'<button class="primary" onclick="openDay(0)">Ôn từ đầu</button>'}</div>
 <p class="muted">Bài tự học do SabaiThai biên soạn theo chủ đề của series Cát Ngọc và tài liệu ôn tập. Thứ tự một số bài và ví dụ có thể khác bản gốc.</p></section><section class="panel roadmap" id="days"></section></div>`
@@ -42,12 +42,12 @@ listDays();beginTest()
 }
 function listDays(){days.innerHTML=`<h3>Lộ trình 21 ngày</h3><p class="muted">Hoàn thành ${db.completed.length}/21 ngày</p><progress value="${db.completed.length}" max="21"></progress><div class="lessons">${course.map((d,j)=>`<button class="${dayNo===j?'on':''}" onclick="openDay(${j})"><b>${db.completed.includes(j)?'✓':String(j+1).padStart(2,'0')}</b> ${d.title}</button>`).join('')}</div>`;$('.lessons').scrollTop=Math.max(0,$('.lessons .on').offsetTop-$('.lessons').offsetTop-105)}
 function beginTest(){
-let d=course[dayNo];points=pos=0
-exam=dayNo===20?shuffle(course):[d,...d.words.map(([w,r,m,b],j)=>({ask:'Chọn nghĩa hoặc công dụng của '+w+(dayNo===15?' ('+r+')':''),opts:[m,...shuffle([...new Set(d.words.map(z=>z[2]))].filter(y=>y!==m)).slice(0,2)],why:w+' · '+r+' · '+b+' · '+m}))]
+points=pos=0;
+exam=masteryFinalBank(dayNo).map(q=>({ask:q.prompt+(q.th?' · '+q.th:''),opts:[q.answer,...q.options.filter(x=>x!==q.answer)],why:q.why,modern:q.modern,item:q.item}));
 runTest()}
 function runTest(){let d=exam[pos]
-test.innerHTML=d?`<p>Câu ${pos+1}/${exam.length} · ${d.ask}</p><div class="choices">${shuffle(d.opts.map((_,i)=>i)).map(i=>`<button onclick="respond(this,${i})">${d.opts[i]}</button>`).join('')}</div><div id="why" aria-live="polite"></div>`:`<h3>Đúng ${points}/${exam.length} câu</h3><button class="on" onclick="beginTest()">Làm lại</button>`}
-function respond(el,i){let d=exam[pos];points+=+(i===0);activity();document.querySelectorAll('.choices button').forEach(b=>{b.disabled=true;if(b.textContent===d.opts[0])b.className='good'});if(i)el.className='bad';$('#why').innerHTML=`<p><b>${i?'Đáp án đúng là '+d.opts[0]+'.':'Chính xác!'}</b> ${d.why}</p><button class="primary" onclick="pos++;runTest()">${pos===exam.length-1?'Xem điểm':'Câu tiếp'}</button>`}
+test.innerHTML=d?`<p class="${d.modern?'mastery-modern-inline':''}">Câu ${pos+1}/${exam.length} · ${d.ask}</p><div class="choices">${shuffle(d.opts.map((_,i)=>i)).map(i=>`<button onclick="respond(this,${i})">${d.opts[i]}</button>`).join('')}</div><div id="why" aria-live="polite"></div>`:`<h3>Đúng ${points}/${exam.length} câu</h3><button class="on" onclick="beginTest()">Làm lại</button>`}
+function respond(el,i){let d=exam[pos];points+=+(i===0);if(d.item)masteryMark(d.item,i===0);else activity();document.querySelectorAll('#test .choices button').forEach(b=>{b.disabled=true;if(b.textContent===d.opts[0])b.className='good'});if(i)el.className='bad';$('#why').innerHTML=`<p><b>${i?'Đáp án đúng là '+d.opts[0]+'.':'Chính xác!'}</b> ${d.why}</p><button class="primary" onclick="pos++;runTest()">${pos===exam.length-1?'Xem điểm':'Câu tiếp'}</button>`}
 const toneTable=`<details><summary>Tra bảng thanh điệu</summary><table><tr><th>Loại âm</th><th>Trung</th><th>Cao</th><th>Thấp</th></tr>${['Sống, không dấu|Ngang|Lên|Ngang','Chết ngắn|Thấp|Thấp|Cao','Chết dài|Thấp|Thấp|Xuống','ก่|Thấp|Thấp|Xuống','ก้|Xuống|Xuống|Cao','ก๊|Cao|—|—','ก๋|Lên|—|—'].map(s=>'<tr>'+s.split('|').map(z=>'<td>'+z+'</td>').join('')+'</tr>').join('')}</table>Hai hàng âm chết áp dụng khi không có dấu thanh. Dấu gạch chỉ trường hợp không thông dụng.</details>`
 const heads=['ก','จ','ด','ต','บ','ป','อ','ข','ผ','ส','ห','ค','ง','ช','น','ม','ล','พ','ท','ร','ว','ย','ฟ','ถ','ฝ'],patterns=['–า','–ะ','–ิ','–ี','–ุ','–ู','เ–','แ–','โ–','โ–ะ','เ–ะ','–ัว','เ–ีย','เ–ือ','–อ','–ึ','–ือ','เ–อ'],ends=['','ก','ด','บ','ง','น','ม','ย','ว']
 let challenge=null;let parts=['ค','โ–ะ','น','']

@@ -1,79 +1,48 @@
-# Sabai Thai – Website học tiếng Thái (v15)
+# Sabai Thai · Học tiếng Thái
 
-Bản xuất mã nguồn tĩnh từ phiên bản 15 đã xuất bản ngày 19/12/2026.
-Mã nguồn đối chiếu: `475823cf9b2ee82ead04dc15ccbf145d9623d873`.
+Phiên bản 21 (31/12/2026), giao diện lộ trình mới. Đây là bản xuất **toàn bộ mã nguồn web tĩnh** gồm HTML, CSS, JavaScript, dữ liệu bài học và tài nguyên. Không cần build, npm, server, API key hoặc đăng nhập ChatGPT.
 
-Bản này giữ nguyên byte của toàn bộ tệp chạy website tại phiên bản đó: HTML, CSS, JavaScript, ảnh SVG, bốn font và giấy phép font. Nội dung gồm khóa 21 ngày, 813 từ/cụm từ thuộc 32 chủ đề; 18 bài ngữ pháp, 54 bài ghép câu, 22 hội thoại mẫu và 13 câu chuyện tương tác. Không chứa khóa API, đăng nhập ChatGPT, lịch sử Git hay dữ liệu tiến độ cá nhân. Các tệp gốc được chuyển từ thư mục `dist/` ra ngay thư mục gốc để GitHub Pages phục vụ trực tiếp. Thêm `.nojekyll`, README này và tiện ích `tien-do.html` để hỗ trợ sao lưu/chuyển tiến độ, không thay đổi trang học chính. Manifest riêng của nền tảng ChatGPT không cần cho GitHub Pages nên không đưa vào.
+## Đưa lên GitHub Pages
 
-## Triển khai trên GitHub Pages (không cần build)
+1. Giải nén ZIP. Trong thư mục sau khi giải nén, bạn sẽ thấy trực tiếp `index.html`, các tệp JS, CSS, font, hình ảnh và tài liệu này.
+2. Mở repository GitHub của bạn. Nếu cập nhật web cũ, hãy mở đúng repository đã triển khai; nếu tạo mới, tạo một repo (public nếu dùng GitHub Free).
+3. Trên tab **Code**, chọn **Add file > Upload files**. Tải toàn bộ nội dung đã giải nén vào thư mục nguồn đang dùng để publish (thông thường là root của nhánh `main`), không tải nguyên ZIP và không lồng thêm một thư mục. Bảo đảm `index.html` nằm đúng ở root. Commit các tệp, ghi chú ví dụ “Update Sabai Thai v21”. Khi cập nhật giữ nguyên tên tệp để thay thế phiên bản cũ.
+4. Vào **Settings > Pages**. Ở **Build and deployment**, chọn **Deploy from a branch**, nhánh `main`, thư mục `/(root)`, rồi **Save**. Nếu repo đang dùng cách triển khai khác, điều chỉnh nguồn để trỏ đến các tệp vừa tải.
+5. Chờ GitHub Actions triển khai xong. Mở URL được hiển thị ở Settings > Pages. Nếu thấy giao diện cũ, tải lại bằng Ctrl+F5 (Windows) hoặc xóa cache của trang, KHÔNG xóa dữ liệu trang nếu muốn giữ tiến độ.
 
-1. Giải nén ZIP.
-2. Đăng nhập GitHub, chọn **New repository**, đặt tên chẳng hạn `sabai-thai`.
-3. Nếu dùng GitHub Free, chọn Public để sử dụng GitHub Pages. Lưu ý: trang Pages có thể truy cập công khai; bản hiện tại vẫn có tên gọi cá nhân hóa "Hường" ở lộ trình theo thiết kế cũ. Nếu muốn giữ riêng tư hoặc đổi tên trước khi công khai, hãy chỉnh trước khi tải lên.
-4. Mở repository, chọn **Add file → Upload files**. Tải **các tệp bên trong ZIP** lên thư mục gốc (không tải ZIP hoặc cả thư mục lồng), bảo đảm `index.html` xuất hiện ngay ở gốc nhánh main. Giữ đúng tên tệp, font và chữ hoa/thường. Commit changes.
-5. Kiểm tra có tệp trống `.nojekyll` ở gốc. Nếu trình chọn tệp không hiện tệp ẩn này, vào **Add file → Create new file**, đặt tên `.nojekyll`, để trống nội dung và commit. Tệp này bỏ bước xử lý Jekyll.
-6. Mở **Settings → Pages → Build and deployment**, đặt **Source: Deploy from a branch**, chọn **Branch: main**, **Folder: / (root)**, bấm **Save**.
-7. Theo dõi tab Actions cho đến khi deploy thành công. Quay lại Settings → Pages để lấy URL chính thức. Ví dụ: `https://TEN-TAI-KHOAN.github.io/sabai-thai/`. Mở URL trên trình duyệt, tải lại nếu cần.
+Tất cả đường dẫn tệp nội bộ là tương đối, hỗ trợ dạng `https://<tên-user>.github.io/<tên-repo>/`. Tệp `.nojekyll` giúp phục vụ trực tiếp các tệp tĩnh; có thể cần bật hiển thị tệp ẩn để tải tệp này.
 
-Không phải cài Node.js, npm, framework, cơ sở dữ liệu, API key hay chạy lệnh build. Không cần ChatGPT Plus để truy cập website đã được GitHub Pages triển khai.
+### Chạy thử cục bộ (không bắt buộc)
 
-Tài liệu GitHub chính thức: https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site
-
-### Chạy thử tại máy (tùy chọn)
-
-Trong thư mục đã giải nén, nếu cài Python 3, mở PowerShell/Terminal và chạy:
+Có thể mở `index.html` để xem nhanh. Để thử giống website thật, chạy từ thư mục chứa `index.html`:
 
 ```bash
 python -m http.server 8000
 ```
 
-Nếu Windows không nhận lệnh python, thử `py -m http.server 8000`. Mở http://localhost:8000/ và dừng server bằng Ctrl+C. Không khuyến nghị mở trực tiếp file:// vì mỗi trình duyệt có cách xử lý localStorage khác nhau. Nếu thử chạy và sau đó chuyển sang GitHub Pages, dữ liệu của localhost cũng không tự đồng bộ sang tên miền mới.
+Sau đó truy cập http://localhost:8000/ trong trình duyệt. Không cần cài thêm thư viện JavaScript.
 
-## Kiểm tra sau triển khai
+## Những gì được giữ nguyên
 
-- Lộ trình: mở ngày 1, học tiếp, lưu & về lộ trình, tải lại; tiến độ vẫn giữ.
-- Ghép vần → Từ theo chủ đề: tìm chủ đề, nghe từ và lưu từ; thử bài điền một chữ.
-- Giao tiếp → Ghép câu: mỗi từ được chọn gọi chức năng phát âm; kiểm tra kết quả.
-- Giao tiếp → Hội thoại: chuyển Nữ/Nam để đổi cách nói, thử câu chuyện tương tác có ghi nhận tiến độ.
-- Ôn tập: từ lưu và từ hay sai vẫn xuất hiện theo lịch.
-- Dịch: thử tra cục bộ từ "ngân hàng" hoặc "ธนาคาร". Bản dịch câu ngoài từ điển sử dụng MyMemory qua mạng và có thể gặp hạn mức/CORS/lỗi mạng; khi đó bản hiện tại cung cấp liên kết Google Dịch. Không nhập dữ liệu riêng tư khi dịch online.
+- Bảng chữ cái: 44 phụ âm, 28 nguyên âm; nền vàng chữ đã học, dấu tích xanh chữ đã thuộc.
+- Hành trình 21 ngày, bài luyện nhận diện, viết, nghe, kiểm tra; ngày 1 không đòi hỏi ôn bài cũ.
+- 813 từ và cụm từ thuộc 32 chủ đề; ghép vần, từ nối, từ đọc đặc biệt; ôn tập thông minh.
+- Ngữ pháp, ghép câu (đọc từng từ khi chọn nếu có giọng), hội thoại, câu chuyện, luyện nghe; cách nói nam/nữ.
+- Từ đã lưu, tiến độ, cài đặt âm thanh, hoạt động và chuỗi ngày học.
+- Dịch Thái–Việt và Việt–Thái, từ điển sẵn có; MyMemory cho nội dung ngoài từ điển và liên kết Google Dịch.
 
-## Phát âm
+## Lưu ý khi sử dụng
 
-Phát âm dùng Web Speech API của trình duyệt, lựa chọn giọng tiếng Thái (th-TH hoặc th) có sẵn từ hệ thống, tốc độ 0,76× hoặc 1×. Các từ ghép câu được xếp hàng phát âm. Website không cần tài khoản ChatGPT; nhưng nếu thiết bị không có giọng tiếng Thái, sẽ không tự đọc được trên web và hiển thị liên kết nghe trên Google Dịch. Bản mã giữ nguyên cơ chế dự phòng. Giọng nam/nữ tổng hợp tùy hệ điều hành; cách nói ค่ะ/คะ/ครับ là lựa chọn nội dung riêng. Nếu dùng Windows, có thể kiểm tra Settings → Time & language → Language & region hoặc Speech để xem gói giọng có sẵn, rồi mở lại trình duyệt. Không cam kết mọi hệ điều hành đều có giọng Thai.
+- Tiến độ và tùy chọn lưu cục bộ trong `localStorage` của trình duyệt (khóa `sabai`), không có dữ liệu cá nhân của người tạo web trong ZIP. Mỗi người bắt đầu riêng; không đồng bộ qua tài khoản hay thiết bị. Chuyển từ ChatGPT Sites sang GitHub Pages là đổi origin, vì vậy tiến độ trước đó không tự chuyển. Cập nhật ở cùng địa chỉ GitHub Pages thường giữ tiến độ nếu không xóa dữ liệu trình duyệt.
+- Phát âm dùng Web Speech API với giọng tiếng Thái có trên hệ điều hành/trình duyệt; nếu máy không có giọng phù hợp, web cung cấp hỗ trợ bằng chữ hoặc liên kết Google Dịch. Không cần API key cho phát âm, nhưng không bảo đảm thiết bị nào cũng có giọng.
+- Nội dung học, font và tài nguyên được đóng gói cục bộ. Dịch câu ngoài từ điển cần kết nối internet và dịch vụ MyMemory có thể hết hạn mức hoặc lỗi; có liên kết Google Dịch thay thế. Không nhập thông tin riêng tư vào chức năng dịch trực tuyến.
+- Font Noto kèm điều khoản trong `license.txt`. Giữ tệp này khi phân phối.
+- Bản xuất dựa trên phiên bản 21; bổ sung README và .nojekyll để triển khai GitHub Pages, đồng thời sửa lỗi nút Thử dịch nhanh lấy sai ngôn ngữ đầu vào. Các tệp còn lại được giữ nguyên. Không có thông tin xác thực, metadata hosting riêng của ChatGPT hoặc dữ liệu học tập cá nhân.
 
-## Giữ và chuyển tiến độ học
+## Cấu trúc
 
-Website lưu dữ liệu bằng localStorage, khóa `sabai`: tiến độ, từ lưu, từ hay sai, lịch ôn, câu chuyện và cài đặt. Dữ liệu gắn với origin (giao thức + tên miền + cổng), trình duyệt và hồ sơ sử dụng, không nằm trong mã nguồn ZIP và không đồng bộ giữa tên miền. Do đó chuyển sang GitHub Pages sẽ thấy một bộ tiến độ mới nếu chưa khôi phục.
-
-Để mang tiến độ từ web ChatGPT cũ:
-
-1. Dùng chính trình duyệt/hồ sơ đã học ở trang cũ và mở trang đó.
-2. F12 → Console, **tự gõ** lệnh đọc duy nhất dưới đây rồi Enter:
-
-```js
-copy(localStorage.getItem('sabai') || '{}')
-```
-
-Lệnh chỉ sao chép khóa tiến độ của Sabai Thai vào clipboard; không gửi đi đâu. Nếu trình duyệt không có hàm copy, mở F12 → Application → Local Storage → chọn tên miền trang cũ → tìm khóa `sabai` và sao chép giá trị JSON. Không sao chép các khóa khác.
-
-3. Mở cùng địa chỉ GitHub Pages mới, thêm `tien-do.html` vào URL. Ví dụ `https://TEN-TAI-KHOAN.github.io/sabai-thai/tien-do.html`.
-4. Dán JSON vào ô nhập (hoặc chọn bản sao JSON), đánh dấu xác nhận và bấm **Khôi phục tiến độ**. Nếu đã học trên tên miền mới, trước tiên tải bản sao hiện tại vì quá trình khôi phục thay thế dữ liệu mới.
-5. Sau khi báo thành công, chọn **Về Sabai Thai**, tải lại trang học. Kiểm tra số ngày đã học và mục từ đã lưu.
-
-Tiện ích cũng cho tải sao lưu JSON tại tên miền hiện tại. Không đưa tệp sao lưu lên repository; giữ riêng trên thiết bị của em. Xóa dữ liệu trang web, dùng chế độ riêng tư, đổi trình duyệt hoặc tên miền có thể làm mất tiến độ nếu không sao lưu.
-
-Tham khảo localStorage: https://developer.mozilla.org/en-US/docs/Web/API/Window/localStorage
-
-## Giới hạn
-
-Trang học không có backend hoặc hệ tài khoản riêng. Nội dung bài học gốc chưa được người bản xứ thẩm định toàn bộ. Giao diện và nội dung gốc được giữ nguyên; trang tiện ích sao lưu là bổ sung riêng. GitHub Pages không tự cung cấp quyền truy cập riêng tư giống website Sites. Không công bố dữ liệu cá nhân hoặc tệp sao lưu khi đưa mã lên repo.
-
-## Kết quả kiểm tra bản xuất (21/12/2026)
-
-- Đối chiếu 27 tệp gốc bằng byte với commit của phiên bản 15: khớp hoàn toàn.
-- 28 tham chiếu tệp trong HTML/CSS: đều tìm thấy, không sử dụng đường dẫn tuyệt đối từ gốc tên miền. Kiểm tra cú pháp toàn bộ JavaScript: đạt.
-- Mô phỏng GitHub Pages với website tĩnh trong thư mục con `/sabai-thai/`: trang tải đúng; ôn từ và tiếp tục đúng thẻ sau khi tải lại; ghép câu đúng 3 từ; tra từ nội bộ "ngân hàng" → "ธนาคาร" thành công.
-- Giọng đọc: kiểm thử logic bằng giọng Thái giả lập, xác minh chọn giọng, tốc độ, xếp hàng từng từ và dự phòng; trình duyệt kiểm thử không có giọng đọc Thái thực nên chưa xác nhận được âm thanh thực tế. Nút nghe và chọn từng từ đã hiển thị liên kết Google Dịch đúng khi thiếu giọng.
-- Tiện ích tiến độ: từ chối dữ liệu rỗng, khôi phục dữ liệu thử có 2 ngày hoàn thành và từ lưu; mở lại trang học hiển thị đúng. Dữ liệu thử không được đưa vào ZIP.
-- Chưa triển khai trên repository GitHub thực tế vì bản xuất được chuẩn bị cho em tự tải lên. Dịch online MyMemory và âm thanh thực tế trên từng thiết bị cần thử lại sau triển khai; không phụ thuộc ChatGPT nhưng phụ thuộc dịch vụ/trình duyệt và kết nối mạng.
+- `index.html`: khung website và các liên kết tài nguyên.
+- `app.js`, `path.js`, `daily.js`, `mastery.js`, `focus.js`, `course.js`: điều hướng, bảng chữ cái và lộ trình học.
+- `data.js`, `spelling.js`, `vocabulary-extra.js`, `learning.js`, `dialogues-extra.js`, `stories.js`, `stories-extra.js`, `special-reading.js`: nội dung và bài tập.
+- `speech-style.js`, `audio-settings.js`, `translate.js`: cách nói, âm thanh, dịch.
+- Các tệp CSS, SVG, TTF: giao diện, hình ảnh và font chữ.

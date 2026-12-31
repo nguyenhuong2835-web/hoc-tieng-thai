@@ -11,7 +11,7 @@ app.innerHTML=`<section class="translate"><div class="row"><h2>Dịch Thái – 
 <div class="panel output"><div class="row"><b>${languageName(other())}</b><button onclick="copyTranslation()">Sao chép</button></div><div id="resultText" lang="${other()}" role="status"></div><div class="row"><button onclick="readAloud(true)">${icon(5)} Nghe</button><small id="originLabel"></small></div></div></div>
 <div class="row translateActions"><button class="primary" id="translateNow" onclick="onlineTranslate()">Dịch</button><a id="externalTranslate" target="_blank" rel="noopener noreferrer">Mở Google Dịch</a></div>
 <p class="muted">Từ có sẵn được tra ngay trên máy. Với câu khác, bấm Dịch để gửi nội dung tới MyMemory. Tránh nhập thông tin riêng tư. Bản dịch máy có thể sai.</p>
-<h3>Thử dịch nhanh</h3><div class="choices">${[0,30,300,301,348,349].map(j=>`<button onclick="$('#original').value=lex[${j}][lang==='vi'?1:0];translateInput()">${lex[j][lang==='vi'?1:0]}</button>`).join('')}</div></section>`
+<h3>Thử dịch nhanh</h3><div class="choices">${[0,30,300,301,348,349].map(j=>`<button onclick="quickTranslate(${j})">${lex[j][lang==='vi'?1:0]}</button>`).join('')}</div></section>`
 $('#original').value=sourceText;updateTranslation()
 }
 function updateTranslation(){
@@ -22,6 +22,7 @@ $('#originLabel').textContent=sourceLabel
 $('#externalTranslate').href='https://translate.google.com/?sl='+lang+'&tl='+other()+'&text='+encodeURIComponent(sourceText)+'&op=translate'
 $('#translateNow').disabled=!sourceText.trim()
 }
+function quickTranslate(index){$('#original').value=lex[index][lang==='vi'?1:0];translateInput()}
 function translateInput(){
 requestId++;sourceText=$('#original').value;resultText=localMatch();sourceLabel=resultText?'Từ điển SabaiThai':'';updateTranslation()
 }
